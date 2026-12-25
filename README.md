@@ -86,6 +86,12 @@ O host deve servir `.pmtiles` com **HTTP Range** para leitura online e GET compl
 
 O build gera um service worker versionado, sem armazenar respostas Range parciais como pacotes completos. Cache da interface, tiles de exploração e IndexedDB de rotas/pacotes têm ciclos separados. Publique os três `.pmtiles` de `public/maps`, incluídos em `dist/maps`; a interface não os baixa inteiros na instalação.
 
+### Proteção do código e dados
+
+O build de produção minifica JavaScript e CSS e não gera source maps. Isso dificulta a leitura, mas não impede a cópia ou análise por pessoas ou ferramentas de IA. Os cálculos e validações executados no navegador continuam acessíveis; preservá-los fora do cliente exigiria um backend e afetaria o funcionamento offline.
+
+Não coloque segredos em código, variáveis `VITE_` ou arquivos de `public`: eles podem ser publicados no navegador. O `.gitignore` reduz o risco de adicionar arquivos locais sensíveis ao Git, mas não impede sua publicação caso estejam em `public`, nem remove arquivos já rastreados. Revise o conteúdo de `dist` antes de publicar. Aplique HTTPS e cabeçalhos de segurança no host, verificando a compatibilidade com mapas, service worker e uso offline.
+
 ## Atualizar ou reproduzir o mapa regional
 
 A distribuição Protomaps oferece arquivos licenciados e permite extração parcial; não use prefetch de `tile.openstreetmap.org`, cujo serviço público proíbe mapas offline.
