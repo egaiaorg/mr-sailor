@@ -1,0 +1,30 @@
+Mr. Sailor — third-party map and font notices
+
+Regional basemap: Protomaps Basemap v4.15.2, regional extraction of
+https://build.protomaps.com/20261225.pmtiles
+OSM data timestamp: 2026-12-25T04:00:00Z.
+Packages: Ubatuba, Sao Sebastiao/Ilhabela, Paraty/Angra dos Reis.
+
+© OpenStreetMap contributors. Open Database License 1.0:
+https://www.openstreetmap.org/copyright
+https://opendatacommons.org/licenses/odbl/1-0/
+Protomaps ODbL Produced Work:
+https://docs.protomaps.com/basemaps/downloads
+Natural Earth: public-domain data.
+
+Global vector map service: https://openfreemap.org/
+OpenMapTiles schema: https://openmaptiles.org/
+© OpenMapTiles and © OpenStreetMap contributors (ODbL 1.0).
+Public service and bounded offline downloads: https://openfreemap.org/tos/
+Global map requests reveal the requested area to OpenFreeMap.
+No SLA; not an official nautical chart.
+
+Noto Sans glyphs: SIL Open Font License 1.1. See fonts/OFL.txt.
+Glyph distribution: https://github.com/protomaps/basemaps-assets
+
+MapLibre GL JS: BSD-3-Clause.
+PMTiles JavaScript: BSD-3-Clause.
+Full notices: licenses/maplibre.txt and licenses/pmtiles.txt.
+
+This basemap is not an official nautical chart. Attribution and licenses
+must be preserved when redistributing the application and regional map.

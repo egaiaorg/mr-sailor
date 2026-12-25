@@ -1,0 +1,14 @@
+{
+  "name": "Paraty e Angra dos Reis",
+  "file": "paraty-angra.pmtiles",
+  "schema": "protomaps-v4",
+  "bounds": [-44.65, -23.65, -43.9, -22.65],
+  "minZoom": 0,
+  "maxZoom": 14,
+  "bytes": 4246461,
+  "sha256": "dadc9274e646334550ffef392ee85060a64ef1c06e5fa4a5d50b34167a2b37c6",
+  "dataDate": "2026-12-25T04:00:00Z",
+  "source": "https://build.protomaps.com/20261225.pmtiles",
+  "license": "OpenStreetMap ODbL; Protomaps Produced Work; Natural Earth public domain",
+  "attribution": "© OpenStreetMap contributors · Natural Earth · Protomaps"
+}

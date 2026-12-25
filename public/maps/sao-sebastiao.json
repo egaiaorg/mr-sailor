@@ -1,0 +1,14 @@
+{
+  "name": "São Sebastião e Ilhabela",
+  "file": "sao-sebastiao.pmtiles",
+  "schema": "protomaps-v4",
+  "bounds": [-46.15, -24.25, -45.15, -23.25],
+  "minZoom": 0,
+  "maxZoom": 14,
+  "bytes": 8061929,
+  "sha256": "34f896cf9e878281225a9238b86c9b965bc4a0604f29724234b653e0303ec5c5",
+  "dataDate": "2026-12-25T04:00:00Z",
+  "source": "https://build.protomaps.com/20261225.pmtiles",
+  "license": "OpenStreetMap ODbL; Protomaps Produced Work; Natural Earth public domain",
+  "attribution": "© OpenStreetMap contributors · Natural Earth · Protomaps"
+}

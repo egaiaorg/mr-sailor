@@ -1,0 +1,14 @@
+{
+  "name": "Ubatuba e ilhas",
+  "file": "ubatuba.pmtiles",
+  "schema": "protomaps-v4",
+  "bounds": [-45.25, -23.85, -44.55, -23.15],
+  "minZoom": 0,
+  "maxZoom": 14,
+  "bytes": 3264575,
+  "sha256": "02d9a7e6d760d1a280cdb01e7367f76f5372ff6493feda9ddf6270211aa93d60",
+  "dataDate": "2026-12-25T04:00:00Z",
+  "source": "https://build.protomaps.com/20261225.pmtiles",
+  "license": "OpenStreetMap ODbL; Protomaps Produced Work; Natural Earth public domain",
+  "attribution": "© OpenStreetMap contributors · Natural Earth · Protomaps"
+}
