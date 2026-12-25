@@ -1,6 +1,11 @@
 import { test, expect, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 
+test.beforeEach(async ({ context }) => {
+  await context.route('https://www.googletagmanager.com/**', route =>
+    route.fulfill({ contentType: 'application/javascript', body: '' }));
+});
+
 async function mapReady(page: Page) {
   await page.goto('/');
   await expect(page.locator('#map-status')).toHaveText('Mapa online · prepare para sair');
@@ -59,7 +64,7 @@ test('real coast renders; route edits, units, reserve and saved state work', asy
 test('complete package and app shell reopen in a new page with network disabled', async ({ page, context }) => {
   const external: string[] = [];
   page.on('request', request => {
-    if (!request.url().startsWith('http://127.0.0.1:4173') && !request.url().startsWith('blob:') && !request.url().startsWith('data:')) external.push(request.url());
+    if (!request.url().startsWith('http://127.0.0.1:4173') && !request.url().startsWith('blob:') && !request.url().startsWith('data:') && !request.url().startsWith('https://www.googletagmanager.com/')) external.push(request.url());
   });
   await mapReady(page);
   await addPoints(page);
@@ -176,7 +181,21 @@ test('coordinate edits, scheduled departure and explicit zero consumption', asyn
 });
 
 test('static subdirectory hosting works online and offline', async ({ page, context }) => {
+  const tagRequest = page.waitForRequest('https://www.googletagmanager.com/gtm.js?id=GTM-T4Q85V3F');
   await page.goto('http://127.0.0.1:4174/mr-sailor/');
+  await tagRequest;
+  expect(await page.evaluate(() => (window as Window & { dataLayer: { event?: string }[] }).dataLayer.some(entry => entry.event === 'gtm.js'))).toBe(true);
+  const manifestUrl = await page.locator('link[rel="manifest"]').getAttribute('href');
+  expect(manifestUrl).toBeTruthy();
+  const manifest = await context.request.get(new URL(manifestUrl!, page.url()).href);
+  expect(manifest.ok()).toBe(true);
+  expect(await manifest.json()).toMatchObject({ start_url: './', scope: './' });
+  const script = page.locator('script[type="module"][src]');
+  const scriptUrl = await script.getAttribute('src');
+  expect(scriptUrl).toBeTruthy();
+  const scriptResponse = await context.request.get(new URL(scriptUrl!, page.url()).href);
+  expect(scriptResponse.ok()).toBe(true);
+  expect(scriptResponse.headers()['content-type']).toMatch(/(?:application|text)\/(?:java|ecma)script/i);
   await expect(page.locator('#map-status')).toHaveText('Mapa online · prepare para sair');
   await page.locator('#offline-open').click();
   await expect(page.locator('#shell-state')).toContainText('Interface pronta');

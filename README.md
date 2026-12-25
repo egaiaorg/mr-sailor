@@ -1,6 +1,6 @@
 # Mr. Sailor
 
-Planejador náutico **estático**, orientado a celular, sem backend, conta, telemetria ou API de roteamento. Marque vários pontos no mapa de Ubatuba para estimar distância, duração, chegada e combustível.
+Planejador náutico **estático**, orientado a celular, sem backend, conta ou API de roteamento. Marque vários pontos no mapa de Ubatuba para estimar distância, duração, chegada e combustível.
 
 ## Executar
 
@@ -57,7 +57,7 @@ Continua sendo um site estático, sem backend próprio, conta ou chave de API. E
 
 Cada busca explícita de localização inicia uma preparação limitada a **3.000 tiles ou 32 MiB**, com **até quatro requisições simultâneas**, respeitando os [termos do OpenFreeMap](https://openfreemap.org/tos/). Ao atingir o limite, o app avisa e a navegação continua online sem novos salvamentos; outra busca explícita inicia uma nova preparação. O cache total continua limitado a 32 MiB ou 4.096 tiles, com remoção LRU. Reabrir uma visualização não inicia outra preparação automaticamente. Offline, apenas áreas e níveis já salvos funcionam; o app informa ausência de conexão, falhas do provedor e problemas de armazenamento.
 
-O provedor recebe a área dos tiles solicitados e pode inferir a região aproximada. A lista de waypoints e as coordenadas GPS não são enviadas diretamente. Para evitar consultas externas e ter cobertura completa previsível, importe um PMTiles compatível antes de sair.
+O provedor recebe a área dos tiles solicitados e pode inferir a região aproximada. A lista de waypoints e as coordenadas GPS não são enviadas diretamente. Para evitar consultas cartográficas externas e ter cobertura completa previsível, importe um PMTiles compatível antes de sair.
 
 ### Pacote completo
 
@@ -68,7 +68,7 @@ Abra **Levar offline**, aguarde a confirmação da interface e baixe o mapa inte
 | Oeste / leste | -45,25° / -44,55° |
 | Sul / norte | -23,85° / -23,15° |
 
-O pacote inclui referências de costa, ilhas e cidades. Dados OSM: **25/12/2026, 04:00 UTC**. O navegador guarda o arquivo completo como Blob no IndexedDB; PMTiles lê intervalos locais, sem servidor de tiles. A interface, fontes e scripts ficam no Cache Storage e não dependem de CDN; somente a alternativa cartográfica global consulta o OpenFreeMap. O cache de exploração é separado e não remove o pacote completo nem as rotas salvas.
+O pacote inclui referências de costa, ilhas e cidades. Dados OSM: **25/12/2026, 04:00 UTC**. O navegador guarda o arquivo completo como Blob no IndexedDB; PMTiles lê intervalos locais, sem servidor de tiles. A interface, fontes e scripts essenciais ficam no Cache Storage e não dependem de CDN. O Google Tag Manager é carregado separadamente quando disponível e não é necessário para o funcionamento offline. O cache de exploração é separado e não remove o pacote completo nem as rotas salvas.
 
 É possível importar **PMTiles v3/MVT, schema Protomaps v4**, com as camadas `earth`, `water`, `roads` e `places`. Limite por arquivo: 100 MiB. O estilo não aceita qualquer arquivo PMTiles, cartas raster ou MBTiles. Fontes locais cobrem principalmente caracteres latinos e os blocos empacotados; rótulos em outros alfabetos podem não estar disponíveis.
 
@@ -79,6 +79,8 @@ Download/importação verifica cabeçalho, seções, metadados e uma amostra de 
 ## Publicação estática
 
 Publique **todo o conteúdo de `dist`**, mantendo diretórios e nomes. GitHub Pages ou outro host HTTPS é suficiente; não é necessário executar Node.js no servidor. Funciona na raiz e em subdiretório, por exemplo `/mr-sailor/`.
+
+Para o GitHub Pages, selecione **Settings → Pages → Build and deployment → Source → GitHub Actions**. O workflow `.github/workflows/pages.yml` gera e publica `dist` em cada push para `main`; publicar a raiz do repositório diretamente não processa o TypeScript nem disponibiliza corretamente o manifesto.
 
 O host deve servir `.pmtiles` com **HTTP Range** para leitura online e GET completo para preparação offline. Para este arquivo, o tipo recomendado é `application/vnd.pmtiles`. Se mover o pacote para outra origem, configure CORS e exponha `Content-Range`/`ETag`; a versão padrão é mesma origem.
 
@@ -133,6 +135,8 @@ Exemplo: 10 NM a 5 nós e 10 L/h → 18,52 km, 2 horas, 20 L estimados e 24 L co
 **Não substitui cartas oficiais ou instrumentos de navegação.** Trechos diretos podem atravessar terra e perigos. Não há detecção de obstáculos, profundidade, restrições, maré, vento, ondas ou corrente. A velocidade e o consumo reais variam; a reserva é uma margem adicional, não uma garantia de autonomia.
 
 Rotas e coordenadas GPS não são enviadas diretamente. Consultas cartográficas online revelam a área ao host do site e, no modo global, ao OpenFreeMap; os tiles permitem inferir a região. Usar o pacote local evita essas consultas. Dados permanecem por origem e dispositivo, sem sincronização.
+
+Quando online, a página carrega o contêiner Google Tag Manager `GTM-T4Q85V3F`, que pode carregar tags de análise e enviar dados de acesso a terceiros conforme sua configuração. Rotas e coordenadas não são enviadas explicitamente pelo código do aplicativo, mas tags configuradas no contêiner podem coletar dados adicionais. Revise as tags, a política de privacidade e as exigências de consentimento aplicáveis antes de publicar. Para registrar dados no Google Analytics, configure e publique a tag correspondente no contêiner; o identificador GTM, por si só, não configura uma propriedade Analytics.
 
 ## Verificação
 
