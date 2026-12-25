@@ -116,7 +116,11 @@ details summary::-webkit-details-marker { display: none; }
 .map-button { background: #f9faf2f5; box-shadow: 0 2px 8px #274b4b08; font-size: 11px; margin-top: 5px; }
 .map-hint { position: absolute; left: 50%; top: 100px; transform: translateX(-50%); display: flex; align-items: center; gap: 7px; background: #123f41eb; color: #fffced; padding: 9px 15px; border: 0; border-radius: 25px; min-height: 36px; font-size: 10px; white-space: nowrap; box-shadow: 0 3px 10px #183e401c; }
 .map-hint svg { width: 14px; height: 14px; }
-.coverage-warning { position: absolute; top: 145px; left: 25px; right: 25px; background: #fff0d7; border: 1px solid #d7b485; padding: 10px 14px; border-radius: 5px; font-size: 11px; color: #775125; pointer-events: none; }
+.coverage-notices { position: absolute; top: 145px; left: 25px; right: 25px; pointer-events: none; }
+.coverage-info { width: fit-content; max-width: min(100%, 360px); pointer-events: auto; font-size: 11px; color: #775125; }
+.coverage-info summary { width: fit-content; min-height: 36px; display: flex; align-items: center; padding: 8px 12px; background: #fff0d7; border: 1px solid #d7b485; border-radius: 5px; font-weight: 600; }
+.coverage-info p { margin: 4px 0 0; padding: 10px 12px; background: #fff0d7; border: 1px solid #d7b485; border-radius: 5px; line-height: 1.5; }
+.coverage-warning { margin-top: 5px; background: #fff0d7; border: 1px solid #d7b485; padding: 10px 14px; border-radius: 5px; font-size: 11px; color: #775125; }
 .ocean-caption { position: absolute; right: 17%; top: 46%; text-align: center; letter-spacing: 6px; font: 14px Georgia, serif; color: #477a7d75; pointer-events: none; line-height: 2; }
 .ocean-caption span { font: 9px "Segoe UI", sans-serif; letter-spacing: 3px; }
 .map-bottom { position: absolute; bottom: 35px; left: 25px; right: 25px; pointer-events: none; }
@@ -212,7 +216,8 @@ progress { width: 100%; margin-top: 15px; accent-color: var(--ink); }
   .map-button { padding: 8px; font-size: 10px; margin-top: 0; }
   .map-button svg { width: 15px; height: 15px; }
   .map-hint { top: 83px; font-size: 9px; padding: 8px 12px; max-width: calc(100% - 20px); white-space: normal; text-align: center; }
-  .coverage-warning { top: 128px; left: 12px; right: 12px; font-size: 10px; }
+  .coverage-notices { top: 128px; left: 12px; right: 12px; }
+  .coverage-info, .coverage-warning { font-size: 10px; }
   .maplibregl-ctrl-top-right { top: 154px; right: 4px; }
   .zoom-controls { top: 164px; right: 12px; }
   .ocean-caption { top: 40%; right: 17%; font-size: 12px; }

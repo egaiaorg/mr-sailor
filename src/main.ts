@@ -182,7 +182,13 @@ el('app').innerHTML = `
         <button id="locate" class="button map-button">${icon('location')} Minha localização</button>
       </div>
       <button id="map-hint" class="map-hint" aria-pressed="false">${icon('pin')} Marcar pontos para começar sua rota</button>
-      <div id="coverage-warning" class="coverage-warning" role="status" hidden></div>
+      <div class="coverage-notices">
+        <details id="automatic-warning" class="coverage-info" hidden>
+          <summary id="automatic-warning-label"></summary>
+          <p id="automatic-warning-text"></p>
+        </details>
+        <div id="coverage-warning" class="coverage-warning" role="status" hidden></div>
+      </div>
       <div id="ocean-caption" class="ocean-caption" aria-hidden="true">ATLÂNTICO<br><span>23° S · 45° W</span></div>
       <div class="zoom-controls"><button id="zoom-in" aria-label="Aumentar zoom">+</button><button id="zoom-out" aria-label="Diminuir zoom">−</button></div>
       <div class="map-bottom">
@@ -221,7 +227,7 @@ el('app').innerHTML = `
 
 const refreshStaticTranslations = bindStaticTranslations(el('app'), [
   'point-count', 'points', 'empty-route', 'edit-route', 'edit-help', 'map-hint', 'saved-routes',
-  'header-region', 'map-region', 'map-status', 'coverage-warning', 'gps-status', 'notification-text', 'auto-map-state', 'global-map-state',
+  'header-region', 'map-region', 'map-status', 'coverage-warning', 'automatic-warning-label', 'automatic-warning-text', 'gps-status', 'notification-text', 'auto-map-state', 'global-map-state',
   'distance-nm', 'distance-other', 'duration', 'arrival', 'fuel', 'fuel-detail', 'fuel-reserve',
   'reserve-detail', 'boat-error', 'shell-state', 'package-state', 'download-state', 'network-status',
   'persistence-state', 'confirm-title', 'confirm-description',
@@ -387,18 +393,20 @@ function fitRoute() {
   map.fitBounds(bounds, { padding: { top: 110, left: 60, right: 60, bottom: 240 }, maxZoom: map.getMaxZoom(), duration: 600 });
 }
 function coverage() {
+  const automaticWarning = el('automatic-warning');
+  automaticWarning.hidden = !globalMode && !catalogMode;
+  text('automatic-warning-label', t('coverageInfo'));
+  text('automatic-warning-text', t('automaticWarning'));
   if (globalMode) {
-    el('coverage-warning').hidden = false;
-    text('coverage-warning', t('automaticWarning'));
+    el('coverage-warning').hidden = true;
     return;
   }
   if (catalogMode) {
-    el('coverage-warning').hidden = false;
     const center = map?.getCenter().wrap();
     const local = center && activePackage && center.lng >= activePackage.bounds[0] && center.lng <= activePackage.bounds[2]
       && center.lat >= activePackage.bounds[1] && center.lat <= activePackage.bounds[3];
-    text('coverage-warning', center && !local && !inCatalog(center.lng, center.lat)
-      ? `${t('catalogOutside')} ${t('automaticWarning')}` : t('automaticWarning'));
+    el('coverage-warning').hidden = !center || Boolean(local) || inCatalog(center.lng, center.lat);
+    text('coverage-warning', t('catalogOutside'));
     return;
   }
   const [west, south, east, north] = packageInfo.bounds;

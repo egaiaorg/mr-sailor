@@ -270,7 +270,7 @@ test('scroll and pan load neighboring packages through Range and reopen visited 
   const external: string[] = [];
   page.on('request', request => {
     if (request.url().includes('.pmtiles')) ranges.push({ url: request.url(), range: request.headers().range });
-    if (request.url().startsWith('https://')) external.push(request.url());
+    if (request.url().startsWith('https://') && !request.url().startsWith('https://www.googletagmanager.com/')) external.push(request.url());
   });
   await mapReady(page);
   await addPoints(page);
@@ -290,6 +290,20 @@ test('scroll and pan load neighboring packages through Range and reopen visited 
     await page.waitForTimeout(500);
   }
   await expect(page.locator('#map-status')).toHaveText('Mapa automático · trechos salvos ao navegar');
+  const coverageInfo = page.locator('#automatic-warning');
+  const coverageSummary = coverageInfo.locator('summary');
+  await expect(coverageSummary).toHaveText('Sobre a cobertura offline');
+  await expect(page.locator('#automatic-warning-text')).toBeHidden();
+  await coverageSummary.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#automatic-warning-text')).toContainText('Apenas trechos e níveis de zoom');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#automatic-warning-text')).toBeHidden();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await coverageSummary.click();
+  await expect(page.locator('#automatic-warning-text')).toBeVisible();
+  await coverageSummary.click();
+  await page.setViewportSize({ width: 1440, height: 960 });
   expect(ranges.some(request => request.url.includes('sao-sebastiao.pmtiles'))).toBe(true);
   expect(ranges.every(request => request.range?.startsWith('bytes='))).toBe(true);
   expect(ranges.every(request => {
@@ -319,6 +333,10 @@ test('scroll and pan load neighboring packages through Range and reopen visited 
   await expect(page.locator('#distance-nm')).toHaveText(distance!);
   await page.locator('#language-select').selectOption('en');
   await expect(page.locator('#map-region')).toHaveText('Automatic exploration');
+  await expect(coverageSummary).toHaveText('About offline coverage');
+  await coverageSummary.click();
+  await expect(page.locator('#automatic-warning-text')).toContainText('Only previously visited areas');
+  await coverageSummary.click();
   await page.locator('#offline-open').click();
   await expect(page.locator('#auto-map-state')).toHaveText(/Visited areas: [1-9]\d* tiles/);
   await page.locator('#offline-close').click();
