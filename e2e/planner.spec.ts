@@ -1,9 +1,30 @@
 import { test, expect, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 
-test.beforeEach(async ({ context }) => {
+test.beforeEach(async ({ context }, testInfo) => {
+  if (!testInfo.title.startsWith('first visit')) {
+    await context.addInitScript(() => { try { localStorage.setItem('mr-sailor-guide-seen', '1'); } catch { /* ignore */ } });
+  }
   await context.route('https://www.googletagmanager.com/**', route =>
     route.fulfill({ contentType: 'application/javascript', body: '' }));
+});
+
+test('first visit shows the quick guide once, scrollable, and it can be reopened', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 500 });
+  await page.goto('/');
+  const dialog = page.locator('#guide-dialog');
+  await expect(dialog).toBeVisible();
+  await expect(page.locator('.guide-step')).toHaveCount(6);
+  expect(await page.locator('#guide-steps').evaluate(el => el.scrollHeight > el.clientHeight)).toBe(true);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await page.locator('#guide-start').click();
+  await expect(dialog).not.toBeVisible();
+  await page.reload();
+  await expect(page.locator('#settings-open')).toBeVisible();
+  await expect(dialog).not.toBeVisible();
+  await page.locator('#settings-open').click();
+  await page.locator('#guide-open-settings').click();
+  await expect(dialog).toBeVisible();
 });
 
 async function mapReady(page: Page) {

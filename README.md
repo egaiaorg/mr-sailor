@@ -153,3 +153,5 @@ Os testes de navegador usam servidores locais de preview apenas para validação
 ## Organização
 
 `src/domain`: cálculos e validação. `src/map`: estilo, catálogo, cache de tiles e leitor local de pacotes. `src/storage`: IndexedDB de rotas e configurações. `src/main.ts`: interface. `public`: pacotes reais, manifestos e fontes. `scripts/build-offline.mjs`: cache de produção. Consulte `THIRD-PARTY-NOTICES.md` e os avisos locais em `public/NOTICE.txt`.
+
+- Guia rápido na primeira visita (reabrível pelo ícone de ajuda ou nas configurações).

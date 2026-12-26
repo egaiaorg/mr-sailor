@@ -12,7 +12,7 @@ import { globalMapStyle, mapStyle, placeLabel } from './map/style';
 import { ProgressivePMTiles, TileCache, tileIntersects } from './map/tile-cache';
 import { CatalogPMTiles, CATALOG_INFO, CATALOG_KEY, inCatalog, REGIONAL_MAPS } from './map/catalog';
 import { GlobalMap, type GlobalSource } from './map/global-map';
-import { bindStaticTranslations, getLanguage, isLanguage, locale, setLanguage, t, translateSource } from './i18n';
+import { bindStaticTranslations, getLanguage, isLanguage, locale, setLanguage, t, translateSource, type MessageKey } from './i18n';
 
 const icons = {
   boat: '<path d="M12 3v13M11 4 5 13h6zm3 3 5 6h-5zM3 17h18l-3 4H6z"/>',
@@ -32,6 +32,7 @@ const icons = {
   fit: '<path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/>',
   settings: '<path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm-1.7-5h3.4l.5 2.2 1.5.6 1.9-1.2L20 7l-1.2 1.9.6 1.5 2.2.5v3.4l-2.2.5-.6 1.5L20 18.2l-2.4 2.4-1.9-1.2-1.5.6-.5 2.2h-3.4L9.8 20l-1.5-.6-1.9 1.2L4 18.2l1.2-1.9-.6-1.5-2.2-.5v-3.4l2.2-.5.6-1.5L4 7l2.4-2.4 1.9 1.2 1.5-.6z"/>',
   wave: '<path d="M2 8q3-4 6 0t6 0 6 0M2 16q3-4 6 0t6 0 6 0"/>',
+  help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/>',
 };
 type Icon = keyof typeof icons;
 const icon = (name: Icon) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[name]}</svg>`;
@@ -119,6 +120,7 @@ el('app').innerHTML = `
       <select id="language-select" class="language-select" aria-label="Idioma"><option value="pt">PT</option><option value="en">EN</option><option value="es">ES</option></select>
       <span id="network-status" class="network-status"></span>
       <button id="offline-open" class="button subtle" aria-label="Levar offline">${icon('download')} <span>Levar offline</span></button>
+      <button id="guide-open" class="icon-button guide-open" aria-label="Abrir guia rápido" title="Abrir guia rápido">${icon('help')}</button>
       <button id="settings-open" class="icon-button" aria-label="Configurações da viagem e embarcação" title="Configurações da viagem e embarcação">${icon('settings')}</button>
       <button id="mobile-menu" class="icon-button mobile-only" aria-label="Abrir planejamento" aria-expanded="false">${icon('menu')}</button>
     </div>
@@ -183,6 +185,15 @@ el('app').innerHTML = `
     </section>
   </main>
   <div id="notification" class="notification" role="alert" hidden><span id="notification-text"></span><button id="dismiss-notification" class="icon-button" aria-label="Fechar mensagem">${icon('close')}</button></div>
+  <dialog id="guide-dialog" class="guide-dialog" aria-labelledby="guide-title">
+    <div class="guide-head">
+      <span class="guide-badge">${icon('boat')}</span>
+      <div><h2 id="guide-title"></h2><p id="guide-sub"></p></div>
+      <button id="guide-close" class="icon-button" aria-label="Fechar">${icon('close')}</button>
+    </div>
+    <ol id="guide-steps" class="guide-steps" tabindex="0"></ol>
+    <button id="guide-start" class="button primary wide"></button>
+  </dialog>
   <dialog id="settings-dialog" aria-labelledby="settings-title">
     <div class="dialog-heading"><h2 id="settings-title">Configurações da viagem e embarcação</h2><button id="settings-close" class="icon-button" aria-label="Fechar">${icon('close')}</button></div>
     <section class="settings-section" aria-labelledby="trip-settings-title">
@@ -204,6 +215,7 @@ el('app').innerHTML = `
         <label for="text-size">Tamanho do texto</label>
         <select id="text-size"><option value="normal">Normal</option><option value="large">Grande</option><option value="xlarge">Muito grande</option></select>
       </div>
+      <button id="guide-open-settings" class="button subtle wide" type="button">${icon('help')} Abrir guia rápido</button>
     </section>
     <section class="settings-section" aria-labelledby="boat-settings-title">
       <h3 id="boat-settings-title">Sua embarcação</h3>
@@ -263,7 +275,25 @@ function applyTextSize(value: string) {
 }
 applyTextSize(readTextSize());
 
+const GUIDE_KEY = 'mr-sailor-guide-seen';
+function readGuideSeen() {
+  try { return localStorage.getItem(GUIDE_KEY) === '1'; } catch { return true; }
+}
+function renderGuide() {
+  const steps: Array<[Icon, MessageKey, MessageKey]> = [
+    ['compass', 'guide1t', 'guide1d'], ['settings', 'guide2t', 'guide2d'], ['pin', 'guide3t', 'guide3d'],
+    ['clock', 'guide4t', 'guide4d'], ['save', 'guide5t', 'guide5d'], ['check', 'guide6t', 'guide6d'],
+  ];
+  text('guide-title', t('guideTitle'));
+  text('guide-sub', t('guideSub'));
+  text('guide-start', t('guideStart'));
+  el('guide-close').setAttribute('aria-label', t('close'));
+  el('guide-steps').innerHTML = steps.map(([name, title, body], i) =>
+    `<li class="guide-step"><span class="guide-icon guide-icon-${i}">${icon(name)}</span><div><h3>${t(title)}</h3><p>${t(body)}</p></div></li>`).join('');
+}
+
 function refreshLanguage() {
+  renderGuide();
   document.documentElement.lang = locale();
   document.documentElement.dir = 'ltr';
   document.title = t('siteTitle');
@@ -802,6 +832,18 @@ function bindEvents() {
     const open = el('sidebar').classList.toggle('mobile-open');
     el('mobile-menu').setAttribute('aria-expanded', String(open));
   };
+  const guide = el<HTMLDialogElement>('guide-dialog');
+  const closeGuide = () => guide.close();
+  guide.addEventListener('close', () => {
+    try { localStorage.setItem(GUIDE_KEY, '1'); } catch { /* guide may show again next visit */ }
+  });
+  el('guide-open').onclick = () => { guide.showModal(); el('guide-steps').scrollTop = 0; };
+  el('guide-open-settings').onclick = () => {
+    el<HTMLDialogElement>('settings-dialog').close();
+    guide.showModal(); el('guide-steps').scrollTop = 0;
+  };
+  el('guide-close').onclick = closeGuide;
+  el('guide-start').onclick = closeGuide;
   el('settings-open').onclick = () => el<HTMLDialogElement>('settings-dialog').showModal();
   el('trip-toggle').onclick = () => {
     const open = el('trip-details').hidden;
@@ -947,6 +989,7 @@ async function start() {
   const errors = reads.filter(result => result.status === 'rejected').map(result => storageError(result.reason));
   if (errors.length) notify(errors.join(' '), true);
   syncForm(); refreshLanguage(); initMap();
+  if (!readGuideSeen()) el<HTMLDialogElement>('guide-dialog').showModal();
   void initOffline();
 }
 void start().catch(error => { console.error(error); notify(t('startFailure', { error: storageError(error) }), true); });
