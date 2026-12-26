@@ -122,9 +122,19 @@ details summary::-webkit-details-marker { display: none; }
 .ocean-caption { position: absolute; right: 17%; top: 46%; text-align: center; letter-spacing: 6px; font: 14px Georgia, serif; color: #477a7d75; pointer-events: none; line-height: 2; }
 .ocean-caption span { font: 9px "Segoe UI", sans-serif; letter-spacing: 3px; }
 .map-bottom { position: absolute; bottom: 35px; left: 25px; right: 25px; pointer-events: none; }
+.map-bottom { display: flex; flex-direction: column; align-items: flex-start; }
+.trip-details { width: 100%; }
 .gps-status { font-size: 10px; background: #f6f5eeec; display: inline-block; padding: 7px 10px; border-radius: 4px; margin: 0 0 10px; }
 .gps-status:empty { display: none; }
 .metrics { display: grid; grid-template-columns: repeat(4, 1fr); background: #fafaf2f5; border: 1px solid #ffffff; border-radius: 8px; padding: 20px 0; box-shadow: 0 4px 20px #183e4012; }
+.trip-toggle { pointer-events: auto; display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 7px 13px; background: #fafaf2f5; border: 1px solid #fff; border-radius: 20px; box-shadow: 0 2px 12px #183e4020; color: #244b49; font: 600 13px "Segoe UI", sans-serif; cursor: pointer; }
+.trip-toggle svg { width: 16px; height: 16px; }
+.trip-toggle span + svg { margin-left: 6px; }
+.trip-toggle[aria-expanded="true"] { background: var(--ink); color: #fff; }
+.trip-details { pointer-events: auto; margin-top: 8px; }
+.trip-details[hidden] { display: none; }
+html[data-text-size="large"] :is(.sidebar-scroll, .sidebar-footer, .map-top, .map-hint, .coverage-notices, .map-bottom, dialog, .notification) { zoom: 1.2; }
+html[data-text-size="xlarge"] :is(.sidebar-scroll, .sidebar-footer, .map-top, .map-hint, .coverage-notices, .map-bottom, dialog, .notification) { zoom: 1.4; }
 .metric { padding: 0 18px; min-width: 0; border-right: 1px solid #dce2d5; }
 .metric:last-child { border: 0; }
 .metric-label { display: flex; align-items: center; gap: 6px; color: #587470; font-size: 8px; letter-spacing: 1px; white-space: nowrap; margin-bottom: 10px; }

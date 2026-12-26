@@ -182,6 +182,22 @@ test('settings remain accessible and vertical scrolling stays within content', a
   }
 });
 
+test('trip details are collapsed by default and text size persists', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await expect(page.locator('#trip-toggle')).toBeVisible();
+  await expect(page.locator('#trip-details')).toBeHidden();
+  await page.locator('#trip-toggle').click();
+  await expect(page.locator('#trip-details')).toBeVisible();
+  await expect(page.locator('#trip-toggle')).toHaveAttribute('aria-expanded', 'true');
+  await page.locator('#settings-open').click();
+  await page.locator('#text-size').selectOption('xlarge');
+  await expect(page.locator('html')).toHaveAttribute('data-text-size', 'xlarge');
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-text-size', 'xlarge');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});
+
 test('coordinate edits, scheduled departure and explicit zero consumption', async ({ page }) => {
   await mapReady(page);
   await addPoints(page);

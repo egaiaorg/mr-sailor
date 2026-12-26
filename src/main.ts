@@ -169,13 +169,16 @@ el('app').innerHTML = `
       <div class="zoom-controls"><button id="zoom-in" aria-label="Aumentar zoom">+</button><button id="zoom-out" aria-label="Diminuir zoom">−</button></div>
       <div class="map-bottom">
         <p id="gps-status" class="gps-status" role="status"></p>
-        <div class="metrics" aria-label="Estimativas da rota" aria-live="polite" aria-atomic="true">
-          <div class="metric"><div class="metric-label">${icon('compass')} DISTÂNCIA</div><strong><span id="distance-nm">—</span> <small>NM</small></strong><span id="distance-other" class="metric-detail">Marque ao menos dois pontos</span></div>
-          <div class="metric"><div class="metric-label">${icon('clock')} TEMPO DE VIAGEM</div><strong id="duration">—</strong><span id="arrival" class="metric-detail">Chegada estimada</span></div>
-          <div class="metric"><div class="metric-label">${icon('fuel')} CONSUMO ESTIMADO</div><strong id="fuel">—</strong><span id="fuel-detail" class="metric-detail">Informe o consumo do motor</span></div>
-          <div class="metric reserve-metric"><div class="metric-label">${icon('check')} LEVE COM RESERVA</div><strong id="fuel-reserve">—</strong><span id="reserve-detail" class="metric-detail">Inclui 20% adicionais</span></div>
+        <button id="trip-toggle" class="trip-toggle" aria-expanded="false" aria-controls="trip-details" aria-label="Ver detalhes da viagem" title="Ver detalhes da viagem">${icon('clock')}<span id="chip-duration">—</span>${icon('fuel')}<span id="chip-fuel">—</span></button>
+        <div id="trip-details" class="trip-details" hidden>
+          <div class="metrics" aria-label="Estimativas da rota" aria-live="polite" aria-atomic="true">
+            <div class="metric"><div class="metric-label">${icon('compass')} DISTÂNCIA</div><strong><span id="distance-nm">—</span> <small>NM</small></strong><span id="distance-other" class="metric-detail">Marque ao menos dois pontos</span></div>
+            <div class="metric"><div class="metric-label">${icon('clock')} TEMPO DE VIAGEM</div><strong id="duration">—</strong><span id="arrival" class="metric-detail">Chegada estimada</span></div>
+            <div class="metric"><div class="metric-label">${icon('fuel')} CONSUMO ESTIMADO</div><strong id="fuel">—</strong><span id="fuel-detail" class="metric-detail">Informe o consumo do motor</span></div>
+            <div class="metric reserve-metric"><div class="metric-label">${icon('check')} LEVE COM RESERVA</div><strong id="fuel-reserve">—</strong><span id="reserve-detail" class="metric-detail">Inclui 20% adicionais</span></div>
+          </div>
+          <div class="safety-strip"><span>ESTIMATIVAS, NÃO CARTA NÁUTICA</span> Trechos diretos podem cruzar terra e perigos. Sem profundidade, maré, vento ou corrente.</div>
         </div>
-        <div class="safety-strip"><span>ESTIMATIVAS, NÃO CARTA NÁUTICA</span> Trechos diretos podem cruzar terra e perigos. Sem profundidade, maré, vento ou corrente.</div>
       </div>
     </section>
   </main>
@@ -193,6 +196,13 @@ el('app').innerHTML = `
       <div class="field">
         <label for="reserve">Reserva adicional de combustível</label>
         <div class="unit-input"><input id="reserve" type="number" min="0" step="any" inputmode="decimal" /><span class="unit-label">%</span></div>
+      </div>
+    </section>
+    <section class="settings-section" aria-labelledby="display-settings-title">
+      <h3 id="display-settings-title">Exibição</h3>
+      <div class="field">
+        <label for="text-size">Tamanho do texto</label>
+        <select id="text-size"><option value="normal">Normal</option><option value="large">Grande</option><option value="xlarge">Muito grande</option></select>
       </div>
     </section>
     <section class="settings-section" aria-labelledby="boat-settings-title">
@@ -237,10 +247,21 @@ el('app').innerHTML = `
 const refreshStaticTranslations = bindStaticTranslations(el('app'), [
   'point-count', 'points', 'empty-route', 'edit-route', 'edit-help', 'map-hint', 'saved-routes',
   'header-region', 'map-region', 'map-status', 'coverage-warning', 'automatic-warning-label', 'automatic-warning-text', 'gps-status', 'notification-text', 'auto-map-state', 'global-map-state',
-  'distance-nm', 'distance-other', 'duration', 'arrival', 'fuel', 'fuel-detail', 'fuel-reserve',
+  'distance-nm', 'chip-duration', 'chip-fuel', 'distance-other', 'duration', 'arrival', 'fuel', 'fuel-detail', 'fuel-reserve',
   'reserve-detail', 'boat-error', 'settings-feedback', 'shell-state', 'package-state', 'download-state', 'network-status',
   'persistence-state', 'confirm-title', 'confirm-description',
 ]);
+
+const TEXT_SIZE_KEY = 'mr-sailor-text-size';
+function readTextSize() {
+  try { return localStorage.getItem(TEXT_SIZE_KEY) ?? 'normal'; } catch { return 'normal'; }
+}
+function applyTextSize(value: string) {
+  const size = ['large', 'xlarge'].includes(value) ? value : 'normal';
+  document.documentElement.dataset.textSize = size;
+  return size;
+}
+applyTextSize(readTextSize());
 
 function refreshLanguage() {
   document.documentElement.lang = locale();
@@ -318,6 +339,8 @@ function renderMetrics() {
   const fuelText = (liters: number | null) => liters === null ? '—' : `${format(displayFuel(liters, draft.boat.fuelUnit), 1)} ${unit}`;
   text('fuel', fuelText(r.liters));
   text('fuel-reserve', fuelText(r.requiredLiters));
+  text('chip-duration', el('duration').textContent ?? '—');
+  text('chip-fuel', fuelText(r.requiredLiters));
   text('fuel-detail', r.liters !== null ? 'Consumo do motor, sem reserva' : 'Informe o consumo do motor');
   text('reserve-detail', t('includesReserve', { n: Number.isFinite(draft.boat.reservePercent)
     ? draft.boat.reservePercent.toLocaleString(locale(), { maximumFractionDigits: 6 }) : '—' }));
@@ -780,6 +803,17 @@ function bindEvents() {
     el('mobile-menu').setAttribute('aria-expanded', String(open));
   };
   el('settings-open').onclick = () => el<HTMLDialogElement>('settings-dialog').showModal();
+  el('trip-toggle').onclick = () => {
+    const open = el('trip-details').hidden;
+    el('trip-details').hidden = !open;
+    el('trip-toggle').setAttribute('aria-expanded', String(open));
+  };
+  const sizeSelect = el<HTMLSelectElement>('text-size');
+  sizeSelect.value = applyTextSize(readTextSize());
+  sizeSelect.onchange = () => {
+    const size = applyTextSize(sizeSelect.value);
+    try { localStorage.setItem(TEXT_SIZE_KEY, size); } catch { /* preference stays for this session */ }
+  };
   el('settings-close').onclick = () => el<HTMLDialogElement>('settings-dialog').close();
   el('offline-open').onclick = () => { updateOfflineState(); el<HTMLDialogElement>('offline-dialog').showModal(); };
   el('offline-close').onclick = () => el<HTMLDialogElement>('offline-dialog').close();
