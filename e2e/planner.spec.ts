@@ -171,6 +171,9 @@ test('mobile planning is usable and has no horizontal overflow', async ({ page }
   await mapReady(page);
   await page.locator('#mobile-menu').click();
   await expect(page.locator('#sidebar')).toHaveClass(/mobile-open/);
+  await page.locator('.maplibregl-canvas').click({ position: { x: 370, y: 700 } });
+  await expect(page.locator('#sidebar')).not.toHaveClass(/mobile-open/);
+  await page.locator('#mobile-menu').click();
   await page.locator('#edit-route').click();
   await expect(page.locator('#sidebar')).not.toHaveClass(/mobile-open/);
   await page.locator('.maplibregl-canvas').click({ position: { x: 160, y: 255 } });

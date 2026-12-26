@@ -649,6 +649,7 @@ function initMap() {
       movementTimer = setTimeout(exploreMap, 180);
     });
     map.on('click', event => {
+      if (el('sidebar').classList.contains('mobile-open')) { closeSidebar(); return; }
       if (!editing) return;
       const target = event.originalEvent.target;
       if (target instanceof Element && target.closest('.waypoint, .gps-marker')) return;
