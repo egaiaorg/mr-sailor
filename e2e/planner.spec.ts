@@ -28,8 +28,8 @@ test('real coast renders; route edits, units, reserve and saved state work', asy
   await addPoints(page);
   await expect(page.locator('#point-count')).toHaveText('3 pontos');
   await expect(page.locator('.waypoint')).toHaveCount(3);
+  await page.locator('#settings-open').click();
   await page.locator('#consumption').fill('10');
-  await page.locator('#route-name').fill('Ilha Anchieta');
   await expect(page.locator('#fuel')).not.toHaveText('—');
   const distance = await page.locator('#distance-nm').textContent();
   const liters = await page.locator('#fuel').textContent();
@@ -39,6 +39,8 @@ test('real coast renders; route edits, units, reserve and saved state work', asy
   await expect(page.locator('#fuel')).toContainText('gal US');
   await page.locator('#fuel-unit').selectOption('l');
   await expect(page.locator('#fuel')).toHaveText(liters!);
+  await page.locator('#settings-close').click();
+  await page.locator('#route-name').fill('Ilha Anchieta');
   await page.locator('#save-route').click();
   await expect(page.locator('#notification')).toContainText('salva neste dispositivo');
   await page.locator('#dismiss-notification').click();
@@ -68,7 +70,9 @@ test('complete package and app shell reopen in a new page with network disabled'
   });
   await mapReady(page);
   await addPoints(page);
+  await page.locator('#settings-open').click();
   await page.locator('#consumption').fill('12');
+  await page.locator('#settings-close').click();
   const distance = await page.locator('#distance-nm').textContent();
   await page.locator('#offline-open').click();
   await expect(page.locator('#shell-state')).toContainText('Interface pronta');
@@ -156,6 +160,28 @@ test('mobile planning is usable and has no horizontal overflow', async ({ page }
   await page.screenshot({ path: 'test-results/planner-mobile.png' });
 });
 
+test('settings remain accessible and vertical scrolling stays within content', async ({ page }) => {
+  for (const viewport of [{ width: 1440, height: 900 }, { width: 320, height: 568 }, { width: 390, height: 500 }, { width: 390, height: 844 }]) {
+    await page.setViewportSize(viewport);
+    await page.goto('/');
+    await expect(page.locator('#settings-open')).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollHeight <= window.innerHeight + 1)).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    await page.locator('#settings-open').click();
+    await expect(page.getByRole('heading', { name: 'Configurações da viagem', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Sua embarcação', exact: true })).toBeVisible();
+    await page.locator('#consumption').fill('12');
+    await page.locator('#settings-close').click();
+    await page.locator('#settings-open').focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#consumption')).toHaveValue('12');
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#settings-dialog')).not.toBeVisible();
+    await expect(page.locator('#settings-open')).toBeFocused();
+    expect(await page.evaluate(() => document.documentElement.scrollHeight <= window.innerHeight + 1)).toBe(true);
+  }
+});
+
 test('coordinate edits, scheduled departure and explicit zero consumption', async ({ page }) => {
   await mapReady(page);
   await addPoints(page);
@@ -165,6 +191,7 @@ test('coordinate edits, scheduled departure and explicit zero consumption', asyn
   await expect(page.locator('#distance-nm')).not.toHaveText(previous!);
   await page.locator('#undo').click();
   await expect(page.locator('#distance-nm')).toHaveText(previous!);
+  await page.locator('#settings-open').click();
   await page.locator('#consumption').fill('0');
   await expect(page.locator('#fuel')).toHaveText('—');
   await page.locator('#confirm-zero').check();
@@ -178,6 +205,8 @@ test('coordinate edits, scheduled departure and explicit zero consumption', asyn
   await page.locator('#reserve').fill('-10');
   await expect(page.locator('#fuel-reserve')).toHaveText('—');
   await expect(page.locator('#boat-error')).toContainText('reserva não negativa');
+  await page.locator('#settings-close').click();
+  await expect(page.locator('#settings-feedback')).toContainText('reserva não negativa');
 });
 
 test('static subdirectory hosting works online and offline', async ({ page, context }) => {
@@ -211,17 +240,22 @@ test('static subdirectory hosting works online and offline', async ({ page, cont
 test('PT EN ES menu translates UI and errors without losing route or form state', async ({ page }) => {
   await mapReady(page);
   await addPoints(page);
+  await page.locator('#settings-open').click();
   await page.locator('#consumption').fill('12.5');
-  await page.locator('#route-name').fill('Minha saída');
   const speed = await page.locator('#speed').inputValue();
+  await page.locator('#settings-close').click();
+  await page.locator('#route-name').fill('Minha saída');
   const points = await page.locator('#points input').evaluateAll(inputs => inputs.map(input => (input as HTMLInputElement).value));
   await page.locator('#language-select').selectOption('en');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en-US');
   await expect(page.locator('h1')).toContainText('Your next');
   await expect(page.locator('#point-count')).toHaveText('3 points');
   await expect(page.locator('#edit-route')).toContainText('Finish marking');
+  await page.locator('#settings-open').click();
+  await expect(page.locator('#settings-title')).toHaveText('Trip and boat settings');
   await expect(page.locator('#speed')).toHaveValue(speed);
   await expect(page.locator('#consumption')).toHaveValue('12.5');
+  await page.locator('#settings-close').click();
   await expect(page.locator('#route-name')).toHaveValue('Minha saída');
   expect(await page.locator('#points input').evaluateAll(inputs => inputs.map(input => (input as HTMLInputElement).value))).toEqual(points);
   await expect(page.locator('#distance-nm')).toHaveText(/\d+\.\d{2}/);
@@ -230,9 +264,11 @@ test('PT EN ES menu translates UI and errors without losing route or form state'
   await expect(page.locator('h1')).toContainText('Tu próximo');
   await expect(page.locator('#point-count')).toHaveText('3 puntos');
   await expect(page.locator('#edit-route')).toContainText('Terminar marcación');
+  await page.locator('#settings-open').click();
   await page.locator('#speed').fill('0');
   await expect(page.locator('#boat-error')).toContainText('velocidad mayor que cero');
   await page.locator('#speed').fill('20');
+  await page.locator('#settings-close').click();
   await page.locator('#save-route').click();
   await expect(page.locator('#notification')).toContainText('guardada en este dispositivo');
   await page.locator('#language-select').selectOption('pt');

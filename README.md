@@ -33,8 +33,8 @@ O menu **PT · EN · ES** troca a interface sem recarregar a página, mantendo r
 
 1. Use **Minha localização** para centralizar o mapa, ou planeje manualmente. GPS é opcional e nunca adiciona pontos à rota automaticamente.
 2. Ative **Marcar pontos**, toque nos locais desejados e arraste os marcadores para ajustar. A lista permite editar coordenadas e remover pontos; também é possível desfazer e limpar.
-3. Informe velocidade e consumo do motor. Lancha sugere 20 nós; veleiro, 5 nós. São referências editáveis, não médias garantidas.
-4. Escolha a reserva adicional (20% inicialmente) e a partida, agora ou em uma data/horário local.
+3. Na engrenagem de configurações, informe velocidade e consumo do motor. Lancha sugere 20 nós; veleiro, 5 nós. São referências editáveis, não médias garantidas.
+4. Nas configurações, escolha a reserva adicional (20% inicialmente) e a partida, agora ou em uma data/horário local. As alterações são aplicadas automaticamente.
 5. Dê um nome e salve no dispositivo. O rascunho também é mantido automaticamente. Abrir uma rota salva pede confirmação antes de substituir o rascunho.
 
 As unidades de velocidade e combustível podem ser alteradas sem modificar os valores físicos. O consumo é comum a lanchas e veleiros e deve ser informado pelo usuário. Consumo zero exige confirmação.

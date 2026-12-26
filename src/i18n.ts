@@ -55,6 +55,8 @@ export const messages = {
   undo: ['Desfazer', 'Undo', 'Deshacer'],
   clear: ['Limpar', 'Clear', 'Borrar'],
   fit: ['Enquadrar rota', 'Fit route', 'Encuadrar ruta'],
+  settingsTitle: ['Configurações da viagem e embarcação', 'Trip and boat settings', 'Configuración del viaje y la embarcación'],
+  tripSettings: ['Configurações da viagem', 'Trip settings', 'Configuración del viaje'],
   yourBoat: ['Sua embarcação', 'Your boat', 'Tu embarcación'],
   boatType: ['Tipo de embarcação', 'Boat type', 'Tipo de embarcación'],
   motorboat: ['Lancha', 'Motorboat', 'Lancha'],

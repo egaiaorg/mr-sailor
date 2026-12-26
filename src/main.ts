@@ -30,6 +30,7 @@ const icons = {
   fuel: '<path d="M3 21V5a2 2 0 0 1 2-2h7v18M3 10h9M1 21h13M12 11h2l2 7h3V9l-3-4M17 6l3 3"/>',
   menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
   fit: '<path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/>',
+  settings: '<path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm-1.7-5h3.4l.5 2.2 1.5.6 1.9-1.2L20 7l-1.2 1.9.6 1.5 2.2.5v3.4l-2.2.5-.6 1.5L20 18.2l-2.4 2.4-1.9-1.2-1.5.6-.5 2.2h-3.4L9.8 20l-1.5-.6-1.9 1.2L4 18.2l1.2-1.9-.6-1.5-2.2-.5v-3.4l2.2-.5.6-1.5L4 7l2.4-2.4 1.9 1.2 1.5-.6z"/>',
   wave: '<path d="M2 8q3-4 6 0t6 0 6 0M2 16q3-4 6 0t6 0 6 0"/>',
 };
 type Icon = keyof typeof icons;
@@ -117,7 +118,8 @@ el('app').innerHTML = `
     <div class="header-actions">
       <select id="language-select" class="language-select" aria-label="Idioma"><option value="pt">PT</option><option value="en">EN</option><option value="es">ES</option></select>
       <span id="network-status" class="network-status"></span>
-      <button id="offline-open" class="button subtle">${icon('download')} <span>Levar offline</span></button>
+      <button id="offline-open" class="button subtle" aria-label="Levar offline">${icon('download')} <span>Levar offline</span></button>
+      <button id="settings-open" class="icon-button" aria-label="Configurações da viagem e embarcação" title="Configurações da viagem e embarcação">${icon('settings')}</button>
       <button id="mobile-menu" class="icon-button mobile-only" aria-label="Abrir planejamento" aria-expanded="false">${icon('menu')}</button>
     </div>
   </header>
@@ -139,33 +141,7 @@ el('app').innerHTML = `
           <button id="clear-route" class="button subtle" disabled>${icon('trash')} Limpar</button>
           <button id="fit-route" class="icon-button" aria-label="Enquadrar rota" disabled>${icon('fit')}</button>
         </div>
-        <details class="boat-settings" open>
-          <summary><span>${icon('boat')} Sua embarcação</span><span class="chevron">⌄</span></summary>
-          <div class="segmented" role="group" aria-label="Tipo de embarcação">
-            <button id="motorboat" aria-pressed="true">Lancha</button><button id="sailboat" aria-pressed="false">Veleiro</button>
-          </div>
-          <div class="field">
-            <label for="speed">Velocidade de cruzeiro</label>
-            <div class="unit-input"><input id="speed" type="number" min="0.01" step="any" inputmode="decimal" /><select id="speed-unit" aria-label="Unidade de velocidade"><option value="kn">nós</option><option value="kmh">km/h</option></select></div>
-            <p class="field-help">Sugestão inicial, não uma média garantida. Ajuste à sua embarcação.</p>
-          </div>
-          <div class="field">
-            <label for="consumption">Consumo do motor <span class="required">obrigatório</span></label>
-            <div class="unit-input"><input id="consumption" type="number" min="0" step="any" inputmode="decimal" placeholder="Informe o consumo" /><select id="fuel-unit" aria-label="Unidade de combustível"><option value="l">L/h</option><option value="gal">gal US/h</option></select></div>
-            <label id="zero-row" class="checkbox-row" hidden><input id="confirm-zero" type="checkbox" /> Confirmo consumo de propulsão zero</label>
-          </div>
-          <div class="field">
-            <label for="reserve">Reserva adicional de combustível</label>
-            <div class="unit-input"><input id="reserve" type="number" min="0" step="any" inputmode="decimal" /><span class="unit-label">%</span></div>
-          </div>
-          <div class="field">
-            <label for="departure-mode">Partida</label>
-            <select id="departure-mode"><option value="now">Agora</option><option value="scheduled">Escolher horário</option></select>
-            <label for="departure-time" class="sr-only">Data e horário de partida</label>
-            <input id="departure-time" type="datetime-local" hidden />
-          </div>
-          <p id="boat-error" class="inline-error" role="status"></p>
-        </details>
+        <p id="settings-feedback" class="inline-error" role="status"></p>
         <div class="save-row"><button id="save-route" class="button primary wide" disabled>${icon('save')} Salvar rota no dispositivo</button></div>
         <details class="saved-section">
           <summary>Rotas salvas <span id="saved-count" class="pill">0</span></summary>
@@ -204,6 +180,39 @@ el('app').innerHTML = `
     </section>
   </main>
   <div id="notification" class="notification" role="alert" hidden><span id="notification-text"></span><button id="dismiss-notification" class="icon-button" aria-label="Fechar mensagem">${icon('close')}</button></div>
+  <dialog id="settings-dialog" aria-labelledby="settings-title">
+    <div class="dialog-heading"><h2 id="settings-title">Configurações da viagem e embarcação</h2><button id="settings-close" class="icon-button" aria-label="Fechar">${icon('close')}</button></div>
+    <section class="settings-section" aria-labelledby="trip-settings-title">
+      <h3 id="trip-settings-title">Configurações da viagem</h3>
+      <div class="field">
+        <label for="departure-mode">Partida</label>
+        <select id="departure-mode"><option value="now">Agora</option><option value="scheduled">Escolher horário</option></select>
+        <label for="departure-time" class="sr-only">Data e horário de partida</label>
+        <input id="departure-time" type="datetime-local" hidden />
+      </div>
+      <div class="field">
+        <label for="reserve">Reserva adicional de combustível</label>
+        <div class="unit-input"><input id="reserve" type="number" min="0" step="any" inputmode="decimal" /><span class="unit-label">%</span></div>
+      </div>
+    </section>
+    <section class="settings-section" aria-labelledby="boat-settings-title">
+      <h3 id="boat-settings-title">Sua embarcação</h3>
+      <div class="segmented" role="group" aria-label="Tipo de embarcação">
+        <button id="motorboat" aria-pressed="true">Lancha</button><button id="sailboat" aria-pressed="false">Veleiro</button>
+      </div>
+      <div class="field">
+        <label for="speed">Velocidade de cruzeiro</label>
+        <div class="unit-input"><input id="speed" type="number" min="0.01" step="any" inputmode="decimal" /><select id="speed-unit" aria-label="Unidade de velocidade"><option value="kn">nós</option><option value="kmh">km/h</option></select></div>
+        <p class="field-help">Sugestão inicial, não uma média garantida. Ajuste à sua embarcação.</p>
+      </div>
+      <div class="field">
+        <label for="consumption">Consumo do motor <span class="required">obrigatório</span></label>
+        <div class="unit-input"><input id="consumption" type="number" min="0" step="any" inputmode="decimal" placeholder="Informe o consumo" /><select id="fuel-unit" aria-label="Unidade de combustível"><option value="l">L/h</option><option value="gal">gal US/h</option></select></div>
+        <label id="zero-row" class="checkbox-row" hidden><input id="confirm-zero" type="checkbox" /> Confirmo consumo de propulsão zero</label>
+      </div>
+      <p id="boat-error" class="inline-error" role="status"></p>
+    </section>
+  </dialog>
   <dialog id="offline-dialog" aria-labelledby="offline-title">
     <div class="dialog-heading"><div><span class="eyebrow">PREPARE ANTES DE SAIR</span><h2 id="offline-title">O mar nem sempre tem sinal.</h2></div><button id="offline-close" class="icon-button" aria-label="Fechar">${icon('close')}</button></div>
     <p>Leve o aplicativo e a cartografia de Ubatuba no dispositivo. A primeira abertura e o download precisam de internet.</p>
@@ -229,7 +238,7 @@ const refreshStaticTranslations = bindStaticTranslations(el('app'), [
   'point-count', 'points', 'empty-route', 'edit-route', 'edit-help', 'map-hint', 'saved-routes',
   'header-region', 'map-region', 'map-status', 'coverage-warning', 'automatic-warning-label', 'automatic-warning-text', 'gps-status', 'notification-text', 'auto-map-state', 'global-map-state',
   'distance-nm', 'distance-other', 'duration', 'arrival', 'fuel', 'fuel-detail', 'fuel-reserve',
-  'reserve-detail', 'boat-error', 'shell-state', 'package-state', 'download-state', 'network-status',
+  'reserve-detail', 'boat-error', 'settings-feedback', 'shell-state', 'package-state', 'download-state', 'network-status',
   'persistence-state', 'confirm-title', 'confirm-description',
 ]);
 
@@ -319,6 +328,7 @@ function renderMetrics() {
   if (!Number.isFinite(draft.boat.reservePercent) || draft.boat.reservePercent < 0) errors.push('Informe uma reserva não negativa.');
   if (departureInvalid) errors.push('Informe uma data e um horário de partida válidos.');
   text('boat-error', errors.map(translateSource).join(' '));
+  text('settings-feedback', errors.map(translateSource).join(' '));
   el<HTMLButtonElement>('save-route').disabled = draft.points.length < 2 || departureInvalid || !Number.isFinite(draft.boat.reservePercent);
 }
 function renderRoute() {
@@ -769,6 +779,8 @@ function bindEvents() {
     const open = el('sidebar').classList.toggle('mobile-open');
     el('mobile-menu').setAttribute('aria-expanded', String(open));
   };
+  el('settings-open').onclick = () => el<HTMLDialogElement>('settings-dialog').showModal();
+  el('settings-close').onclick = () => el<HTMLDialogElement>('settings-dialog').close();
   el('offline-open').onclick = () => { updateOfflineState(); el<HTMLDialogElement>('offline-dialog').showModal(); };
   el('offline-close').onclick = () => el<HTMLDialogElement>('offline-dialog').close();
   el('cancel-download').onclick = () => abortDownload?.abort();
