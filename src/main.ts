@@ -234,6 +234,7 @@ el('app').innerHTML = `
       </div>
       <p id="boat-error" class="inline-error" role="status"></p>
     </section>
+    <button id="settings-close-bottom" class="button primary wide" type="button"></button>
   </dialog>
   <dialog id="offline-dialog" aria-labelledby="offline-title">
     <div class="dialog-heading"><div><span class="eyebrow">PREPARE ANTES DE SAIR</span><h2 id="offline-title">O mar nem sempre tem sinal.</h2></div><button id="offline-close" class="icon-button" aria-label="Fechar">${icon('close')}</button></div>
@@ -251,6 +252,7 @@ el('app').innerHTML = `
     <button id="persist-storage" class="button subtle wide">Solicitar armazenamento persistente</button>
     <p id="persistence-state" class="field-help" role="status"></p>
     <p class="offline-warning">O navegador pode apagar dados locais, especialmente no modo privado. Confira o mapa offline antes de embarcar. Nem todo dispositivo oferece GPS sem internet.</p>
+    <button id="offline-close-bottom" class="button primary wide" type="button"></button>
     <details class="privacy"><summary>Fontes, privacidade e limites</summary><p>© OpenStreetMap contributors (ODbL), Natural Earth e Protomaps. Este mapa não é uma carta náutica oficial. Não contém garantia de obstáculos, profundidade ou segurança. Sem contas ou telemetria. Consultas ao mapa online revelam a área ao host deste site; os pontos e a posição GPS não são enviados. O mapa local evita essas consultas. Dados locais não substituem um backup.</p><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">Licença e atribuição OpenStreetMap</a></details>
   </dialog>
   <dialog id="confirm-dialog" aria-labelledby="confirm-title"><h2 id="confirm-title"></h2><p id="confirm-description"></p><div class="confirm-buttons"><button id="confirm-no" class="button subtle">Cancelar</button><button id="confirm-yes" class="button primary">Confirmar</button></div></dialog>
@@ -287,6 +289,8 @@ function renderGuide() {
   text('guide-title', t('guideTitle'));
   text('guide-sub', t('guideSub'));
   text('guide-start', t('guideStart'));
+  text('settings-close-bottom', t('close'));
+  text('offline-close-bottom', t('close'));
   el('guide-close').setAttribute('aria-label', t('close'));
   el('guide-steps').innerHTML = steps.map(([name, title, body], i) =>
     `<li class="guide-step"><span class="guide-icon guide-icon-${i}">${icon(name)}</span><div><h3>${t(title)}</h3><p>${t(body)}</p></div></li>`).join('');
@@ -860,6 +864,8 @@ function bindEvents() {
   el('settings-close').onclick = () => el<HTMLDialogElement>('settings-dialog').close();
   el('offline-open').onclick = () => { updateOfflineState(); el<HTMLDialogElement>('offline-dialog').showModal(); };
   el('offline-close').onclick = () => el<HTMLDialogElement>('offline-dialog').close();
+  el('settings-close-bottom').onclick = () => el<HTMLDialogElement>('settings-dialog').close();
+  el('offline-close-bottom').onclick = () => el<HTMLDialogElement>('offline-dialog').close();
   el('cancel-download').onclick = () => abortDownload?.abort();
   el('download-map').onclick = () => {
     const controller = new AbortController();
